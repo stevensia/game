@@ -148,3 +148,18 @@ kbd { display: inline-grid; place-items: center; padding: 0 6px; min-width: 24px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+/* Keep movement reachable while the ocean is visible on phones. */
+@media (max-width: 700px) {
+  body { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .touch-controls {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 5;
+    padding: 6px;
+    border-radius: 16px;
+    background: #f2faf6e8;
+    box-shadow: 0 3px 18px #17485430;
+  }
+}
