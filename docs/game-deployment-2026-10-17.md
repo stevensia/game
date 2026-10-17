@@ -45,3 +45,42 @@ mv -T /var/www/lishengms-games/rollback.next /var/www/lishengms-games/current
 ```
 
 To remove this deployment's routing entirely, remove **only** the commented Mini games location block from `/etc/nginx/sites-enabled/lishengms`, inspect the diff, then run `nginx -t && nginx -s reload`. The exact original configuration is privately backed up at `/root/.local/state/game-deployment/20261017T123016Z/lishengms.before`. Compare before restoring; do not overwrite concurrent site changes. No existing site files need deletion.
+
+---
+
+# Animal Island addition — 2026-10-17 22:35 CST
+
+## Current authoritative source and release (supersedes original source-location note)
+- Authoritative checkout: `/opt/Games`, branch `main`. Existing HEAD at inspection: `e7a6d11`; working tree was clean. Existing remotes inspected, no fetch/merge/reset/push performed. Remote-tracking `origin/main` remains `70966ef` (local knowledge only; not a fresh remote query).
+- New game: https://lishengms.com/games/animal-island/
+- Launcher: https://lishengms.com/games/ now has one additional card; both old games remain available at the original URLs above.
+- Deployed runtime commit: `2f5c30ae2a4e45f0ac76e050b1444ee900286464` (`feat: 新增动物岛恐龙接桥智力闯关`).
+- Live atomic symlink: `/var/www/lishengms-games/current` → `/var/www/lishengms-games/releases/2f5c30ae2a4e45f0ac76e050b1444ee900286464`.
+- Previous live release retained unchanged: `/var/www/lishengms-games/releases/9205ee28b03d7dabf32bd626f53d5b1025256a27`.
+- Private manifest: `/root/.local/state/game-deployment/20261017T143553Z/manifest.json`; HTTPS/hash/MIME/probe evidence: adjacent `public-verification.json`.
+- Eleven explicit runtime files materialized from the committed Git blobs, then atomic symlink swap. No `.git`, docs, tests, package metadata, secrets or dependencies copied. No nginx configuration or reload, no backend, no Gateway/service changes.
+- Both old games' five runtime files compared byte-for-byte with previous live release **before** switching. No concurrent/unrelated worktree edits were present; no other AI changes overwritten. No old workspace clone used.
+
+## Child-fit, mechanics and difficulty
+See `docs/animal-island-qa.md` and `docs/plans/2026-10-17-animal-island.md` for design and implementation detail. Twelve distinct 4×4/5×5 maps progress through two tutorials, four route-observation puzzles, three fixed-bridge/rock detours and three egg-before-mother choices. Last three have actual shorter egg-less alternatives that fail under the real egg-order rule. Later puzzles intend spatial observation and short planning, not just shape pairing; age/experience fit still needs child playtesting, and no IQ/scientific age claim is made.
+
+Three-stage adaptive hints, undo/reset, free level map/continue, optional sound, reduced-motion support, local completion restore with corrupt/private-mode fallback, confirmation before clearing progress, cancellable dinosaur walking, egg pickup/carry and reunion animations. Each group of three distinct completions restores a visible habitat/animal; replay cannot duplicate rewards. No timers, lives, ads, tracking, accounts, precise dragging or required keyboard controls.
+
+## Verification performed
+- `node --test fish-game/game.test.js tests/*.test.*`: **34/34 passing**, including all **20 existing** tests.
+- All 12 start unsolved and solver-produced actual rotations pass reciprocal path tracing. Solver initial metrics (path tiles / clockwise taps / expansions): `4/2/4, 6/8/10, 9/11/16, 8/10/12, 11/12/20, 11/14/31, 9/7/11, 11/6/12, 11/10/19, 9/11/19, 11/10/20, 9/8/22`. Also 192 arbitrary rotation states solved; hard budget exhaustion, boundary, broken link, loop, premature mother, fixed tiles, undo/reset and save guards tested. These metrics are not human difficulty/time claims.
+- Actual UI handlers executed in Node VM DOM harness for rotation/undo, hint cycle, full successful level, repeat reward deduplication, reload progress, reset/change-level stale callback cancellation, egg-less failure, storage failure/corruption and progress-clear confirmation. This is **not** real browser/touch/layout validation.
+- Default-TLS public HTTPS checks: launcher, both old game directories, new game directory and all eleven runtime files HTTP 200, correct HTML/CSS/JavaScript MIME and hashes equal committed source. `.js` extensions deliberately preserve existing nginx module MIME compatibility.
+- Missing asset `animal-island/not-a-file.js` returns **404**, not HTML 200. `.git`, docs and package metadata blocked (403); tests absent (404). `/games?test=1` keeps its query in the 301 redirect to `/games/?test=1`.
+- Existing private Portal still 302 redirects to authentication; existing stock page still 401. Authentication/configuration untouched.
+- Browser status checked, one ordinary start attempt timed out, doctor reports launchable/not running. No policy bypass or launch-flag changes. Therefore no rendered screenshots, real 360/390 portrait or 844×390 landscape acceptance, real mobile Safari/Chrome touch, sound playback, browser runtime console/network or child playtest is claimed. Responsive CSS and VM tests are coverage, not substitutes for these checks.
+
+## Atomic rollback for this addition
+No nginx reload required; old content remains intact:
+
+```sh
+ln -s /var/www/lishengms-games/releases/9205ee28b03d7dabf32bd626f53d5b1025256a27 /var/www/lishengms-games/rollback-animal.next
+mv -T /var/www/lishengms-games/rollback-animal.next /var/www/lishengms-games/current
+```
+
+Inspect current pointer before any later rollback; do not undo a newer deployment. This removes only the new published game/card by restoring the prior complete static release; source commits remain local for review. Deployment recording is a subsequent documentation-only commit; runtime files stay exactly at the deployed source commit above.
