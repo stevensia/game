@@ -217,6 +217,11 @@
     button { touch-action: manipulation; min-height: 44px; }
     .hud { top: max(10px, env(safe-area-inset-top)); }
     .action-bar { bottom: max(18px, env(safe-area-inset-bottom)); }
+    @media (max-width: 950px) {
+      .desktop-key { display: none; }
+      .action-bar { width: calc(100% - 24px); gap: 10px; }
+      .skill-btn { flex: 1; min-width: 0; font-size: 14px; padding: 10px 8px; }
+    }
     @media (max-width: 700px) {
       .overlay { padding: max(18px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom)); }
       h1 { font-size: 27px; }
