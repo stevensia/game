@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://lishengms.com/games/index.html",
+    "status": 200,
+    "mime": "text/html",
+    "sha256": "e80e27c95ec6350ecb558044f48f15d8cf3c35bedcb61a94d0c990fa4e7149d1"
+  },
+  {
+    "url": "https://lishengms.com/games/fish-game/index.html",
+    "status": 200,
+    "mime": "text/html",
+    "sha256": "2b77478bf6eb1d499d770c03b5d569f2b0d08fe9cbe44b9985398cd553d8b9a3"
+  },
+  {
+    "url": "https://lishengms.com/games/fish-game/style.css",
+    "status": 200,
+    "mime": "text/css",
+    "sha256": "41f8a8bfabcd42a274d54720ecba9f385bebe496d8280b184968b5a8e07c76a9"
+  },
+  {
+    "url": "https://lishengms.com/games/fish-game/game.js",
+    "status": 200,
+    "mime": "application/javascript",
+    "sha256": "e622b75ff099dc290eaee9499c8f73884b57b443fc769abc6a5a30833ad2bac3"
+  },
+  {
+    "url": "https://lishengms.com/games/jurassic-ankylosaurus/index.html",
+    "status": 200,
+    "mime": "text/html",
+    "sha256": "db0015854a46bc6c2a8e0ff3f7cf68c5760c3d304ed2d20bc02aac59807bcee8"
+  },
+  {
+    "url": "https://lishengms.com/games/jurassic-ankylosaurus/jurassic-ankylosaurus.html",
+    "status": 200,
+    "mime": "text/html",
+    "sha256": "db0015854a46bc6c2a8e0ff3f7cf68c5760c3d304ed2d20bc02aac59807bcee8"
+  }
+]
