@@ -84,3 +84,20 @@ mv -T /var/www/lishengms-games/rollback-animal.next /var/www/lishengms-games/cur
 ```
 
 Inspect current pointer before any later rollback; do not undo a newer deployment. This removes only the new published game/card by restoring the prior complete static release; source commits remain local for review. Deployment recording is a subsequent documentation-only commit; runtime files stay exactly at the deployed source commit above.
+
+# Animal Island v2 — 2026-10-18 08:19 CST
+
+- Authoritative source remains `/opt/Games`; initial HEAD `a890546`, clean checkout. No fetch/reset/merge/push; no other game runtime edits.
+- Feature commit: `ef483a4184dc009113e1f3da19309420fc3d3747` (`feat: 升级动物岛多主题智力闯关与场景动效`). Self-review fix/runtime release: `f60b19c35829bc3fe56b033ace39e24527c93bc5` (`fix: 即时同步接桥过关的家园修复进度`).
+- Live URL unchanged: https://lishengms.com/games/animal-island/ . Launcher now describes four real game types / 20 levels.
+- Current: `/var/www/lishengms-games/current` → `/var/www/lishengms-games/releases/f60b19c35829bc3fe56b033ace39e24527c93bc5`.
+- Immediate previous release retained: `/var/www/lishengms-games/releases/ef483a4184dc009113e1f3da19309420fc3d3747`. Original v1 remains `/var/www/lishengms-games/releases/2f5c30ae2a4e45f0ac76e050b1444ee900286464`.
+- Final private evidence: `/root/.local/state/game-deployment/20261018T001917Z/{manifest.json,public-verification.json}`. Public-safe evidence copy: `docs/animal-island-v2-public-verification.json`.
+- 20 explicit runtime files built only from committed blobs; JS imports checked against allowlist (including four new chapter modules). No .git/docs/tests/package/config/dependencies published. Both old games' five runtime files byte-identical to previous release and initial v1 release.
+- Default-TLS HTTPS checks: 20/20 files status 200, expected MIME, byte hashes equal committed source, `Cache-Control: no-cache`; launcher/new game/old two directories 200 and exact HTML; missing asset 404. 25 checks total. No Nginx changes/reload, no routes/auth/Gateway changes.
+- Full repository tests: 41/41 (original 34 retained). Actual sandbox Chromium with existing nobody uid and independent temp runtime server: four viewports × four chapters = 16 screenshots; all 20 levels wrong/right/undo/reset/hints/replay/next/reload; stale walk cancellation and save failure/migration/clear-confirm tests passed. No page exceptions or >=400 asset responses. Four additional final public HTTPS screenshots and chapter-load smoke passed.
+- Normal Chromium sandbox enabled, never passed no-sandbox. Native browser tool failed startup before successful non-root existing-binary fallback. No global browser install, user creation, kernel/security change or repository chmod.
+- Screenshot artifacts: `/root/.openclaw/workspace/artifacts/animal-island-v2/` (`public-{bridge,fish,bird,nuts}-390x844.png` and four-size local captures). These are rendered screenshots, not SVG mockups. Model image input unavailable: generated captures and programmatic geometry checks are not manual pixel-level art review. Real physical mobile/Safari/audio listening and child playtest still required. No IQ/age-validation claim.
+- v1 saves conservatively map only old completed indexes 2/6/9/10/11 to bridge-1..5. Old index 9 never becomes fish completion. Other new chapters start uncompleted; replay completion rewards deduplicated.
+
+Rollback only after inspecting the current pointer (never override a newer release): create a fresh symlink to either retained release above, then `mv -T` over `current`; no nginx reload is required. Prefer original v1 `2f5c30a...` for a full v2 rollback, or `ef483a4...` for immediate prior content. Do not delete the retained release directories.
