@@ -1,0 +1,16 @@
+import {solve} from './engine.js';
+import {bridge,legacyMap,accepts as bridgeAccepts} from './chapters/bridge.js';
+import {fish,accepts as fishAccepts} from './chapters/fish.js';
+import {bird,accepts as birdAccepts} from './chapters/bird.js';
+import {nuts,accepts as nutsAccepts} from './chapters/nuts.js';
+export {legacyMap};
+export const levels=[...bridge,...fish,...bird,...nuts];
+export function create(l){return {value:l.type==='bridge'?l.tiles.map(t=>t.r):l.type==='fish'?[-1]:Array(l.count).fill(l.type==='bird'?-1:0),history:[]};}
+export function edit(l,s,i,arg=1){if(!Number.isInteger(i)||i<0||i>=s.value.length)return false;if(l.type==='bridge'&&(l.tiles[i].fixed||l.tiles[i].kind==='rock'))return false;const next=[...s.value];if(l.type==='bridge')next[i]=(next[i]+1)%4;else if(l.type==='fish')next[0]=arg;else if(l.type==='bird'){if(arg<0||arg>=l.count)return false;const previous=next.indexOf(arg);if(previous>=0)next[previous]=-1;next[i]=arg;}else{next[i]=Math.max(0,Math.min(l.total,next[i]+arg));if(next.reduce((a,b)=>a+b,0)>l.total)return false;}s.history.push([...s.value]);s.value=next;return true;}
+export function undo(s){if(!s.history.length)return false;s.value=s.history.pop();return true;}
+export function reset(l,s){Object.assign(s,create(l));}
+export function validate(l,s){return ({bridge:bridgeAccepts,fish:fishAccepts,bird:birdAccepts,nuts:nutsAccepts})[l.type](l,s.value);}
+export function solutions(l){if(l.type==='bridge'){const r=solve(l);return r.solution&&!r.truncated?[{value:r.solution.rotations,history:[]}]:[];}if(l.type==='fish')return l.choices.filter(x=>validate(l,{value:[x]})).map(x=>({value:[x],history:[]}));const out=[];function visit(v){if(v.length===l.count){if(validate(l,{value:v}))out.push({value:[...v],history:[]});return;}for(let i=0;i<=(l.type==='bird'?l.count-1:l.total);i++){if(l.type==='bird'&&v.includes(i))continue;if(l.type==='nuts'&&v.reduce((a,b)=>a+b,0)+i>l.total)continue;visit([...v,i]);}}visit([]);return out;}
+export function hint(l,s,stage){if(validate(l,s))return '已经准备好了，点「试一试」！';if(l.type==='bridge'){const r=solve(l,s.value).solution;if(!r)return '先看看起点的桥口。';const i=r.path.find(i=>s.value[i]!==r.rotations[i]);return stage===0?'从起点沿桥口看，蛋也要一起带回家。':stage===1?`观察第 ${Math.floor(i/l.size)+1} 行、第 ${i%l.size+1} 列的桥口。`:`示范方向：这一格接${['上','右','下','左'][r.rotations[i]]}侧。每点一下转四分之一圈。`;}
+ if(stage===0)return l.type==='fish'?'先按题目说的一组，把鱼队分段看。':l.type==='bird'?'先看有明确窝号或「不住」的条件。':'先分清总共几颗，再看哪两篮一样多。';if(stage===1)return l.type==='fish'?'比较下一条的颜色和花纹，两项都要对。':l.type==='bird'?'一个窝只能住一只。先排除已经不可能的位置。':'一样多的篮子可以成对加；剩下的再比较差几颗。';const target=solutions(l)[0]?.value; if(l.type==='fish')return '手指从每组第一条开始数。只补下一条，不补整组。';if(l.type==='bird'){const i=s.value.findIndex((x,i)=>x!==target[i]);return `示范一步：${['蓝点','金纹','红星','绿叶'][target[i]]}可住 ${i+1} 号窝。其余继续排除。`;}const i=s.value.findIndex((x,i)=>x!==target[i]);return `示范一步：第 ${i+1} 篮可以分 ${target[i]} 颗。再检查其余条件。`;}
+export function load(raw){const blank={v:2,done:[],last:'bridge-1'};try{const p=JSON.parse(raw);if(p?.v===1&&Array.isArray(p.done))return {v:2,done:legacyMap.flatMap((old,k)=>p.done.includes(old)?[`bridge-${k+1}`]:[]),last:'bridge-1'};if(p?.v!==2||!Array.isArray(p.done))return blank;return {v:2,done:[...new Set(p.done.filter(id=>levels.some(l=>l.id===id)))],last:levels.some(l=>l.id===p.last)?p.last:blank.last};}catch{return blank;}}
